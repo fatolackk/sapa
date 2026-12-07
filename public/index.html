@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15171d">
+  <meta name="description" content="Chat, panggilan suara HD, dan video call berdua.">
+  <title>Sapa</title>
+  <link rel="icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.4a8.5 8.5 0 0 1-8.8 8.1 9 9 0 0 1-3.3-.7l-4.9 1.1 1.2-4.4a7.7 7.7 0 0 1-1.2-4.1 8.5 8.5 0 0 1 8.5-8.3 8.5 8.5 0 0 1 8.5 8.3Z"/><path d="M8.5 11.6h7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7.2 3.3 9.8 7c.3.5.2 1.1-.2 1.5l-1.5 1.6a13 13 0 0 0 5.8 5.8l1.6-1.5c.4-.4 1-.5 1.5-.2l3.7 2.6c.5.4.6 1 .3 1.5l-1.3 2.1c-.3.4-.7.6-1.1.6A16.8 16.8 0 0 1 3 5.4c0-.4.2-.8.6-1.1l2.1-1.3c.5-.3 1.1-.2 1.5.3Z"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5.5" width="12" height="13" rx="2.5"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 7 2.5-2.5a4.95 4.95 0 0 1 7 7L17 14m-3 3-2.5 2.5a4.95 4.95 0 0 1-7-7L7 10m2 5 6-6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m21 3-6.7 18-3.7-7.6L3 9.7 21 3Zm0 0L10.6 13.4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6M8 12h12"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Daftar ruang">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Sapa</strong></div>
+      <div class="side-heading">
+        <h1>Chat</h1>
+        <button class="icon-btn new-btn" type="button" id="new-room" aria-label="Buat ruang baru" title="Buat ruang baru"><svg><use href="#i-plus"/></svg></button>
+      </div>
+      <ul class="room-list" id="room-list"></ul>
+      <p class="sidebar-empty" id="sidebar-empty">Ruang obrolanmu akan muncul di sini.</p>
+    </aside>
+
+    <main class="stage" id="stage">
+      <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+        <button class="icon-btn entry-back" id="entry-back" type="button" aria-label="Kembali ke daftar chat" title="Kembali" hidden><svg><use href="#i-back"/></svg></button>
+        <span class="mark hero-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h2 id="welcome-title">Sapa dari mana aja.</h2>
+        <p id="welcome-description">Kirim pesan, telepon dengan suara HD, atau ngobrol lewat video. Buat ruang berdua dan bagikan undangannya.</p>
+        <form id="entry-form" class="entry-form">
+          <label for="name">Nama kamu</label>
+          <input type="text" id="name" name="name" maxlength="32" placeholder="Tulis nama kamu" autocomplete="nickname" required>
+          <button class="primary" id="entry-submit" type="submit">Buat ruang</button>
+          <p class="form-error" id="entry-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="conversation" id="conversation" aria-label="Obrolan" hidden>
+        <header class="conversation-header">
+          <button class="icon-btn back-btn" id="back" type="button" aria-label="Kembali ke daftar chat" title="Kembali"><svg><use href="#i-back"/></svg></button>
+          <div class="avatar" id="peer-avatar" aria-hidden="true"><svg><use href="#i-chat"/></svg></div>
+          <div class="contact-info">
+            <h2 id="peer-name">Ruang baru</h2>
+            <p id="peer-status">Menunggu teman bergabung</p>
+          </div>
+          <div class="call-actions">
+            <button class="icon-btn" id="voice" type="button" aria-label="Panggilan suara" title="Panggilan suara" disabled><svg><use href="#i-phone"/></svg></button>
+            <button class="icon-btn" id="video" type="button" aria-label="Video call" title="Video call" disabled><svg><use href="#i-video"/></svg></button>
+          </div>
+        </header>
+        <section class="thread" id="thread" tabindex="0" aria-label="Pesan">
+          <div class="intro" id="intro">
+            <span class="intro-icon"><svg><use href="#i-link"/></svg></span>
+            <h3 id="intro-title">Undang temanmu</h3>
+            <p id="intro-description">Salin tautan ruang ini dan kirim ke satu teman.</p>
+            <button id="copy" type="button" class="secondary"><svg><use href="#i-link"/></svg> Salin undangan</button>
+            <input id="invite-link" type="text" aria-label="Tautan undangan" readonly hidden>
+          </div>
+          <div class="messages" id="messages" role="log" aria-label="Riwayat pesan"></div>
+        </section>
+        <form class="composer" id="message-form">
+          <textarea name="message" id="draft" rows="1" maxlength="4000" aria-label="Tulis pesan" placeholder="Tulis pesan" enterkeyhint="send"></textarea>
+          <button class="icon-btn send" type="submit" id="send" aria-label="Kirim pesan" title="Kirim pesan" disabled><svg><use href="#i-send"/></svg></button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="call-dialog" aria-labelledby="call-name">
+    <div class="call-panel" id="call-panel">
+      <video id="remote-media" class="remote-media" autoplay playsinline></video>
+      <video id="local-media" class="local-media" autoplay muted playsinline hidden></video>
+      <div class="call-info">
+        <div class="avatar call-avatar" id="call-avatar" aria-hidden="true"></div>
+        <h2 id="call-name"></h2>
+        <p id="call-status" role="status"></p>
+      </div>
+      <div class="call-bottom">
+        <label class="profile-picker" id="profile-picker" hidden>
+          Kualitas audio
+          <select id="profile">
+            <option value="voice">Suara HD</option>
+            <option value="music">Musik</option>
+          </select>
+        </label>
+        <button class="secondary" id="play-audio" type="button" hidden>Aktifkan suara</button>
+        <div class="call-controls">
+          <button class="secondary" id="accept" type="button" hidden><svg><use href="#i-phone"/></svg> Jawab</button>
+          <button class="primary" id="call-start" type="button" hidden><svg><use href="#i-phone"/></svg> Panggil</button>
+          <button class="icon-btn" id="mute" type="button" aria-label="Bisukan mikrofon" aria-pressed="false" hidden><svg><use href="#i-mic"/></svg></button>
+          <button class="icon-btn" id="camera" type="button" aria-label="Matikan kamera" aria-pressed="false" hidden><svg><use href="#i-video"/></svg></button>
+          <button class="end-btn" id="end" type="button">Tutup</button>
+        </div>
+        <p class="call-note" id="call-note"></p>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
